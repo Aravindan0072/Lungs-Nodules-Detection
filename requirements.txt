@@ -1,0 +1,12 @@
+flask
+tensorflow
+keras
+opencv-python
+pillow
+numpy
+scipy
+tensorboard
+protobuf
+pandas
+scikit-learn
+matplotlib

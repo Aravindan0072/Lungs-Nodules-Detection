@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung Cancer Detection</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Green Theme */
+            --primary: #2b9348;
+            --secondary: #007f5f;
+            --accent: #55a630;
+            --success: #80b918;
+            --danger: #d00000;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --radius: 15px;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        /* Upload Card Styles */
+        .upload-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 3rem;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .upload-title {
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            font-size: 2rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+        }
+
+        .upload-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .error-message {
+            background-color: rgba(208, 0, 0, 0.1);
+            color: var(--danger);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+            border-left: 4px solid var(--danger);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .upload-box {
+            position: relative;
+            border: 2px dashed var(--text-secondary);
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            transition: var(--transition);
+            cursor: pointer;
+            background-color: var(--bg-secondary);
+            text-align: center;
+        }
+
+        .upload-box:hover {
+            border-color: var(--accent);
+            background-color: rgba(85, 166, 48, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .upload-box.dragover {
+            border-color: var(--primary);
+            background-color: rgba(43, 147, 72, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-box input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-box label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .file-name {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 1rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .file-size {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-right: 1rem;
+        }
+
+        .remove-file {
+            color: var(--danger);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .file-limit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(43, 147, 72, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(43, 147, 72, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .loading-spinner {
+            display: none;
+            margin: 2rem auto;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(43, 147, 72, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Results Page Styles */
+        .results-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .report-id {
+            background: var(--bg-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        .neutral {
+            color: var(--warning);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .confidence-meter {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .confidence-level {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        .visualization-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.6rem;
+        }
+
+        .scan-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .scan-image-container {
+            position: relative;
+        }
+
+        .scan-image {
+            max-width: 100%;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .image-caption {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .recommendation-section {
+            background: rgba(128, 185, 24, 0.1);
+            border-left: 4px solid var(--success);
+            padding: 2rem;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin-bottom: 3rem;
+        }
+
+        .recommendation-title {
+            font-size: 1.4rem;
+            color: var(--success);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation-text {
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem;
+            border-radius: var(--radius);
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .primary-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(43, 147, 72, 0.3);
+        }
+
+        .secondary-btn {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Animations */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .upload-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .upload-title {
+                font-size: 1.5rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="uploadPage" class="page-container">
+        <div class="upload-card animate__animated animate__fadeIn">
+            <h1 class="upload-title">Lung Cancer Detection</h1>
+            
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+            
+            <form class="upload-form" id="uploadForm">
+                <div class="upload-box" id="uploadBox">
+                    <input type="file" name="ct_scan" id="ct_scan" accept="image/*,.dcm" multiple>
+                    <label for="ct_scan">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <span>Drag & Drop or Click to Upload CT Scan</span>
+                        <small>Supports: JPG, PNG, DICOM (Max 10MB each, Max 2 files)</small>
+                    </label>
+                    <div class="file-info" id="fileInfo"></div>
+                    <div class="file-limit">Files selected: <span id="fileCount">0</span>/2</div>
+                </div>
+                <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                    <i class="fas fa-search"></i> Analyze Scan
+                </button>
+            </form>
+            
+            <div class="loading-spinner" id="loadingSpinner"></div>
+        </div>
+    </div>
+
+    <div id="resultsPage" class="page-container" style="display: none;">
+        <div class="results-container">
+            <div class="results-header">
+                <h2 class="results-title"><i class="fas fa-diagnoses"></i> Diagnosis Report</h2>
+                <div class="report-id">ID: LC-<span id="reportId"></span></div>
+            </div>
+            
+            <div class="results-grid">
+                <div class="result-card animate__animated animate__fadeInUp">
+                    <h3>Diagnosis Result</h3>
+                    <div class="result-value" id="diagnosisValue">Negative</div>
+                    <div class="result-label">Tumor Detection</div>
+                </div>
+                
+                <div class="result-card animate__animated animate__fadeInUp animate__delay-1s">
+                    <h3>Confidence Level</h3>
+                    <div class="result-value" id="confidenceValue">92.5%</div>
+                    <div class="confidence-meter">
+                        <div class="confidence-level" style="width: 92.5%"></div>
+                    </div>
+                    <div class="result-label">Algorithm Confidence</div>
+                </div>
+                
+                <div class="result-card animate__animated animate__fadeInUp animate__delay-2s">
+                    <h3>Risk Assessment</h3>
+                    <div class="result-value" id="riskValue">Low</div>
+                    <div class="result-label">Clinical Risk Factor</div>
+                </div>
+            </div>
+            
+            <div class="visualization-section animate__animated animate__fadeIn">
+                <h3 class="section-title"><i class="fas fa-image"></i> Scan Visualization</h3>
+                <div class="scan-images" id="scanImagesContainer">
+                    </div>
+            </div>
+            
+            <div class="recommendation-section animate__animated animate__fadeIn">
+                <h3 class="recommendation-title"><i class="fas fa-stethoscope"></i> Clinical Recommendation</h3>
+                <div class="recommendation-text" id="recommendationText">
+                    Based on our analysis, no signs of malignant tumors were detected in your CT scan. The algorithm identified this result with 92.5% confidence. 
+                    While this is encouraging, we recommend regular check-ups as part of a proactive health regimen.
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn primary-btn" onclick="saveReport()">
+                    <i class="fas fa-download"></i> Download Report
+                </button>
+                <button class="action-btn secondary-btn" onclick="showUploadPage()">
+                    <i class="fas fa-redo"></i> New Analysis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File Upload Handling
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('ct_scan');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileCount = document.getElementById('fileCount');
+        const uploadForm = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorMessage = document.getElementById('errorMessage');
+        const scanImagesContainer = document.getElementById('scanImagesContainer');
+
+        let uploadedFiles = [];
+
+        // Generate random report ID on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const date = new Date();
+            const reportId = date.getFullYear() + 
+                           ('0' + (date.getMonth() + 1)).slice(-2) + 
+                           ('0' + date.getDate()).slice(-2) + '-' + 
+                           Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('reportId').textContent = reportId;
+        });
+
+        // Drag and drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            uploadBox.classList.add('dragover');
+        }
+
+        function unhighlight() {
+            uploadBox.classList.remove('dragover');
+        }
+
+        uploadBox.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+            errorMessage.style.display = 'none';
+            
+            // Check if total files would exceed limit
+            if (uploadedFiles.length + files.length > 2) {
+                showError('Maximum 2 files allowed');
+                return;
+            }
+            
+            // Process each file
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                if (file.size > 10 * 1024 * 1024) {
+                    showError(`File ${file.name} exceeds 10MB limit`);
+                    continue;
+                }
+                
+                if (uploadedFiles.length >= 2) {
+                    showError('Maximum 2 files allowed');
+                    break;
+                }
+                
+                uploadedFiles.push(file);
+            }
+            
+            updateFileList();
+        }
+
+        function updateFileList() {
+            fileInfo.innerHTML = '';
+            
+            uploadedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                const fileName = document.createElement('span');
+                fileName.className = 'file-name';
+                fileName.textContent = file.name;
+                
+                const fileSize = document.createElement('span');
+                fileSize.className = 'file-size';
+                fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.onclick = () => removeFile(index);
+                
+                fileItem.appendChild(fileName);
+                fileItem.appendChild(fileSize);
+                fileItem.appendChild(removeBtn);
+                fileInfo.appendChild(fileItem);
+            });
+            
+            fileCount.textContent = uploadedFiles.length;
+            submitBtn.disabled = uploadedFiles.length === 0;
+            fileInfo.style.display = uploadedFiles.length > 0 ? 'flex' : 'none';
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (uploadedFiles.length === 0) {
+                showError('Please select at least one file!');
+                return;
+            }
+            
+            // Show loading spinner
+            submitBtn.disabled = true;
+            loadingSpinner.style.display = 'block';
+            
+            // Simulate processing delay
+            setTimeout(() => {
+                // Hide loading spinner
+                loadingSpinner.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                // Process the results (in a real app, this would be an AJAX call)
+                processResults();
+            }, 3000);
+        });
+
+        // Results processing
+        function processResults() {
+            // Clear previous images
+            scanImagesContainer.innerHTML = '';
+            
+            // Display uploaded images
+            uploadedFiles.forEach((file, index) => {
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const container = document.createElement('div');
+                        container.className = 'scan-image-container';
+                        
+                        const img = document.createElement('img');
+                        img.className = 'scan-image';
+                        img.src = e.target.result;
+                        img.alt = `Scan ${index + 1}`;
+                        
+                        const caption = document.createElement('p');
+                        caption.className = 'image-caption';
+                        caption.textContent = `Scan ${index + 1}: ${file.name}`;
+                        
+                        container.appendChild(img);
+                        container.appendChild(caption);
+                        scanImagesContainer.appendChild(container);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // In a real application, this would be replaced with actual API calls
+            // For demo purposes, we'll generate random results
+            
+            // Random diagnosis (70% chance negative, 30% chance positive)
+            const isPositive = Math.random() < 0.3;
+            const confidence = (Math.random() * 20 + 80).toFixed(1); // 80-100% confidence
+            
+            // Update results page
+            const diagnosisValue = document.getElementById('diagnosisValue');
+            const confidenceValue = document.getElementById('confidenceValue');
+            const riskValue = document.getElementById('riskValue');
+            const recommendationText = document.getElementById('recommendationText');
+            
+            if (isPositive) {
+                diagnosisValue.textContent = 'Positive';
+                diagnosisValue.className = 'result-value negative';
+                
+                // Different confidence levels for positive cases
+                const adjustedConfidence = (confidence * 0.9).toFixed(1);
+                confidenceValue.textContent = adjustedConfidence + '%';
+                
+                // Risk assessment based on confidence
+                const risk = adjustedConfidence > 85 ? 'High' : 
+                             adjustedConfidence > 70 ? 'Medium' : 'Low';
+                riskValue.textContent = risk;
+                riskValue.className = 'result-value negative';
+                
+                // Positive recommendations
+                const positiveRecommendations = [
+                    `Our analysis detected potential signs of lung cancer with ${adjustedConfidence}% confidence. This result suggests the presence of suspicious nodules or masses that require immediate attention. We strongly recommend consulting with an oncologist or pulmonologist as soon as possible for further evaluation and to discuss appropriate next steps, which may include a biopsy, PET scan, or other diagnostic procedures. Early detection significantly improves treatment outcomes.`,
+                    `The algorithm identified abnormalities in your CT scan with ${adjustedConfidence}% confidence that may indicate lung cancer. Given this finding, we urgently recommend scheduling an appointment with a thoracic specialist. They may order additional tests such as a biopsy or molecular testing to confirm the diagnosis and determine the most appropriate treatment plan. The ${risk} risk classification suggests ${risk === 'High' ? 'a high likelihood of malignancy' : risk === 'Medium' ? 'a moderate chance of malignancy' : 'a possible concern that needs verification'}.`,
+                    `Your CT scan shows concerning features with ${adjustedConfidence}% confidence that could indicate lung cancer. This ${risk} risk finding requires prompt medical follow-up. We recommend contacting a lung cancer specialist within the next week to discuss: 1) Possible additional imaging (PET/CT), 2) Biopsy options, 3) Treatment possibilities if confirmed. Early intervention is crucial for the best possible outcome.`
+                ];
+                
+                recommendationText.innerHTML = positiveRecommendations[Math.floor(Math.random() * positiveRecommendations.length)];
+            } else {
+                diagnosisValue.textContent = 'Negative';
+                diagnosisValue.className = 'result-value positive';
+                confidenceValue.textContent = confidence + '%';
+                
+                // Risk assessment for negative cases
+                const risk = confidence > 90 ? 'Very Low' : 
+                             confidence > 80 ? 'Low' : 'Moderate';
+                riskValue.textContent = risk;
+                riskValue.className = 'result-value positive';
+                
+                // Negative recommendations
+                const negativeRecommendations = [
+                    `Based on our analysis, no signs of malignant tumors were detected in your CT scan. The algorithm identified this result with ${confidence}% confidence. While this is encouraging, we recommend regular check-ups as part of a proactive health regimen. For ${risk === 'Very Low' ? 'very low risk cases like yours' : risk === 'Low' ? 'low risk cases like yours' : 'your situation'}, annual screening might be appropriate if you have risk factors such as smoking history.`,
+                    `Your CT scan appears normal with ${confidence}% confidence, showing no evidence of lung cancer. This ${risk} risk result is reassuring, but we suggest discussing your individual risk factors with your physician. ${risk === 'Moderate' ? 'Due to the moderate confidence level, a follow-up scan in 6 months might be recommended.' : 'Maintaining healthy lifestyle habits and avoiding tobacco are the best ways to keep your lungs healthy.'}`,
+                    `The analysis of your CT scan found no indications of lung cancer with ${confidence}% confidence. This ${risk} risk assessment suggests ${risk === 'Very Low' ? 'minimal cause for concern' : risk === 'Low' ? 'low likelihood of malignancy' : 'some uncertainty that may warrant monitoring'}. We recommend ${risk === 'Moderate' ? 'a follow-up scan in 3-6 months to confirm stability' : 'continuing with regular screening if you have risk factors'}. Always consult with your doctor about any symptoms or changes in your health.`
+                ];
+                
+                recommendationText.innerHTML = negativeRecommendations[Math.floor(Math.random() * negativeRecommendations.length)];
+            }
+            
+            // Update confidence meter
+            document.querySelector('.confidence-level').style.width = confidence + '%';
+            
+            // Show results page
+            showResultsPage();
+        }
+
+        // Page navigation
+        function showResultsPage() {
+            document.getElementById('uploadPage').style.display = 'none';
+            document.getElementById('resultsPage').style.display = 'flex';
+            window.scrollTo(0, 0);
+        }
+
+        function showUploadPage() {
+            document.getElementById('resultsPage').style.display = 'none';
+            document.getElementById('uploadPage').style.display = 'flex';
+            window.scrollTo(0, 0);
+            
+            // Reset form
+            uploadedFiles = [];
+            updateFileList();
+            uploadBox.style.borderColor = '';
+        }
+
+        // Report actions
+        function saveReport() {
+            alert('Report download would start here in a real application');
+        }
+    </script>
+</body>
+</html>
